@@ -7,6 +7,7 @@ import {
 } from './pdf.js';
 import { mountOrganize } from './organize.js';
 import { mountSign } from './sign.js';
+import { mountRotate } from './rotate.js';
 
 async function copyPages(src, indices) {
   const out = await PDFDocument.create();
@@ -99,24 +100,8 @@ export const TOOLS = [
   },
   {
     id: 'rotate', title: 'Rotate PDF', glyph: '↻', color: '#6e56cf',
-    desc: 'Rotate all pages or just some of them.',
-    accept: 'pdf', multiple: false,
-    options: [
-      { key: 'angle', label: 'Rotation', type: 'select', default: '90', choices: [
-        ['90', '90° clockwise'], ['180', '180°'], ['270', '90° counter-clockwise'],
-      ] },
-      { key: 'pages', label: 'Pages', type: 'text', default: '', hint: 'Leave blank for all pages' },
-    ],
-    async run([file], o) {
-      const doc = await loadPdfLib(file);
-      const pages = doc.getPages();
-      const idx = o.pages.trim() ? parseRanges(o.pages, pages.length).flat() : doc.getPageIndices();
-      for (const i of idx) {
-        const p = pages[i];
-        p.setRotation(degrees((p.getRotation().angle + Number(o.angle)) % 360));
-      }
-      return { outputs: [{ name: `${baseName(file.name)}_rotated.pdf`, blob: pdfBlob(await doc.save()) }] };
-    },
+    desc: 'Preview every page, pick the ones you want and rotate them.',
+    accept: 'pdf', multiple: false, custom: mountRotate,
   },
   {
     id: 'compress', title: 'Compress PDF', glyph: '⇲', color: '#30a46c',

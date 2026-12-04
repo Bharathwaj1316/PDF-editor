@@ -91,6 +91,66 @@ main { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .page-actions { display: flex; align-items: center; justify-content: space-between; gap: .2rem; margin-top: .4rem; font-size: .85rem; }
 .page-actions .danger:hover { border-color: #e5484d; color: #e5484d; }
 
+/* ---------- Rotate tool ---------- */
+.rot-panel { display: grid; gap: .6rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: .9rem 1rem; margin-top: 1rem; position: sticky; top: .5rem; z-index: 5; box-shadow: 0 4px 16px rgb(0 0 0 / .05); }
+.rot-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.rot-label { font-weight: 600; font-size: .88rem; min-width: 4.5rem; }
+.rot-label b { font-weight: 500; color: var(--accent); }
+.rot-spacer { flex: 1; }
+.btn-ghost:disabled, .rot-btn:disabled { opacity: .4; cursor: not-allowed; }
+.rot-btn { display: inline-flex; align-items: center; gap: .35rem; border: 0; border-radius: 8px; padding: .4rem .8rem;
+  background: var(--accent); color: var(--accent-ink); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.rot-btn span { font-size: 1.1rem; line-height: 1; }
+.rot-btn:hover { filter: brightness(1.1); }
+.rot-range { display: inline-flex; gap: .3rem; }
+.rot-range input { width: 9.5rem; padding: .28rem .5rem; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: inherit; font: inherit; font-size: .88rem; }
+.rot-range input.bad { border-color: #e5484d; }
+.rot-zoom { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--muted); }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; font-size: .8em; background: var(--card); }
+
+.rot-grid { --thumb: 160px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr)); gap: .8rem; user-select: none; }
+.rot-card { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: .55rem .55rem .3rem;
+  cursor: pointer; transition: border-color .12s, box-shadow .12s, background .12s; }
+.rot-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.rot-card.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.rot-thumb { aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+.rot-thumb img, .rot-ph { max-width: 82%; max-height: 82%; box-shadow: 0 1px 5px rgb(0 0 0 / .25); background: #fff;
+  transition: transform .25s ease; }
+.rot-ph { width: 82%; background: linear-gradient(90deg, var(--line), var(--bg), var(--line)); background-size: 200% 100%; animation: rot-shimmer 1.2s infinite linear; }
+@keyframes rot-shimmer { to { background-position: -200% 0; } }
+.rot-check { position: absolute; top: .45rem; left: .45rem; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--line); background: var(--card); color: transparent; font-size: .8rem; font-weight: 700; }
+.rot-card.selected .rot-check { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rot-badge { position: absolute; top: .45rem; right: .45rem; background: #f76b15; color: #fff; font-size: .72rem; font-weight: 700;
+  padding: .1rem .4rem; border-radius: 999px; }
+.rot-tools { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); display: flex; gap: .25rem; opacity: 0; transition: opacity .12s; }
+.rot-card:hover .rot-tools, .rot-card:focus-within .rot-tools { opacity: 1; }
+@media (hover: none) { .rot-tools { opacity: 1; } }
+.rot-tools button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgb(20 22 28 / .82); color: #fff; font-size: 1rem; cursor: pointer; }
+.rot-tools button:hover { background: var(--accent); }
+.rot-num { text-align: center; font-size: .82rem; color: var(--muted); margin-top: .2rem; }
+.rot-card.changed .rot-num { color: #f76b15; font-weight: 600; }
+
+.rot-output { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.2rem; padding: .8rem 1rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: .92rem; }
+.rot-output label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+.rot-summary { margin-left: auto; color: var(--muted); font-size: .85rem; }
+
+.rot-modal { position: fixed; inset: 0; z-index: 100; background: rgb(10 12 16 / .88); display: flex; flex-direction: column; color: #fff; }
+.rot-modal-top { display: flex; align-items: center; justify-content: space-between; padding: .8rem 1.2rem; }
+.rot-modal-title { font-weight: 600; }
+.rot-x { border: 0; background: transparent; color: #fff; font-size: 1.3rem; cursor: pointer; }
+.rot-modal-stage { flex: 1; display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 0; }
+.rot-modal-box { position: relative; transition: width .25s ease, height .25s ease; }
+.rot-modal-box > * { position: absolute; left: 50%; top: 50%; background: #fff; box-shadow: 0 6px 30px rgb(0 0 0 / .5); transition: transform .25s ease; }
+.rot-nav { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .12); color: #fff; font-size: 1.6rem; cursor: pointer; }
+.rot-nav:hover:not(:disabled) { background: rgb(255 255 255 / .25); }
+.rot-nav:disabled { opacity: .25; cursor: default; }
+.rot-modal-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: 1rem; }
+.rot-modal-bar .btn-ghost { color: #fff; border-color: rgb(255 255 255 / .3); padding: .4rem .8rem; }
+.rot-modal-bar .btn-ghost.on { background: #30a46c; border-color: #30a46c; }
+
 .sign-layout { display: grid; grid-template-columns: 300px 1fr; gap: 1rem; align-items: start; }
 @media (max-width: 760px) { .sign-layout { grid-template-columns: 1fr; } }
 .sign-side { display: flex; flex-direction: column; gap: .7rem; background: var(--card); border: 1px solid var(--line);
